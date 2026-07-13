@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { useCart } from "@/context/CartContext";
 import { categories } from "@/data/products";
 
 export default function Header() {
   const { totalItems, openCart } = useCart();
+  const { data: session, status } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -32,6 +34,22 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-4">
+          {status === "authenticated" ? (
+            <Link
+              href="/cuenta"
+              className="hidden text-sm text-ink/70 transition hover:text-ink sm:block"
+            >
+              {session.user?.name?.split(" ")[0] ?? "Mi cuenta"}
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="hidden text-sm text-ink/70 transition hover:text-ink sm:block"
+            >
+              Iniciar sesión
+            </Link>
+          )}
+
           <button
             onClick={openCart}
             aria-label="Abrir carrito de compras"
